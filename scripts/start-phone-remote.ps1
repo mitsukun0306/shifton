@@ -90,8 +90,9 @@ try {
   Write-Host "終了するときは、このウィンドウで Ctrl + C を押してください（Web 版のウィンドウも閉じてください）。"
   Write-Host ""
 
+  # --tunnel ngrok: 指定しないと Expo アカウントへのログインが必要な方式になるため、ngrok を使う
   # --clear: 前回 LAN で起動したときの接続先が残らないよう、キャッシュを消してから起動する
-  pnpm dev:mobile --tunnel --clear
+  pnpm dev:mobile --tunnel ngrok --clear
   if ($LASTEXITCODE -ne 0) {
     Write-Host ""
     Write-Host "スマホ版の開発サーバーがエラーで止まりました。上に出ている英語のメッセージを確認してください。" -ForegroundColor Red
