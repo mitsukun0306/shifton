@@ -1,6 +1,9 @@
 @echo off
-chcp 65001 > nul
-rem しふとん！ 遠くにあるスマホ（別の Wi-Fi・モバイル通信）で確認するときに使う（ダブルクリックで実行）
-rem 同じ Wi-Fi のスマホなら start-phone.cmd のほうが速い。手順は docs\mobile-device-testing.md を参照
+rem Shifton: start the phone dev server for a phone on another network (double-click).
+rem Details: docs\mobile-device-testing.md
+rem This file is ASCII only on purpose: Japanese text in a .cmd can break how cmd reads it.
 cd /d "%~dp0"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\start-phone-remote.ps1"
+echo.
+echo Finished. (exit code %errorlevel%)
+pause
