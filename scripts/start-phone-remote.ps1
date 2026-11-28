@@ -44,11 +44,11 @@ if (-not (Get-Command cloudflared -ErrorAction SilentlyContinue)) {
 }
 
 # 2. @expo/ngrok（スマホ版の開発サーバーをインターネットに公開するツール。Expo が使う）
-npm ls -g @expo/ngrok *> $null
-if ($LASTEXITCODE -ne 0) {
-  Write-Host "初回のため、@expo/ngrok を入れています..."
-  npm install -g @expo/ngrok@^4
-  if ($LASTEXITCODE -ne 0) { Stop-WithMessage "@expo/ngrok のインストールに失敗しました。" }
+# プロジェクトの依存関係に入っている。git pull 後でまだ入っていなければ入れる
+if (-not (Test-Path "node_modules\@expo\ngrok")) {
+  Write-Host "必要なパッケージを入れています..."
+  pnpm install
+  if ($LASTEXITCODE -ne 0) { Stop-WithMessage "パッケージのインストールに失敗しました。" }
 }
 
 # 3. Web 版サーバー（写真の読み取りに使う）を別のウィンドウで起動
