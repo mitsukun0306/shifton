@@ -4,12 +4,13 @@
 $ErrorActionPreference = "Continue"
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
+$transcript = Join-Path $env:TEMP "shifton-start-phone-remote.log"
+try { Start-Transcript -Path $transcript -Force | Out-Null } catch {}
 $Host.UI.RawUI.WindowTitle = "しふとん！ スマホ版（遠隔）"
 
 function Stop-WithMessage([string]$message) {
   Write-Host ""
   Write-Host $message -ForegroundColor Red
-  Read-Host "Enter キーを押すと閉じます"
   exit 1
 }
 
@@ -58,7 +59,7 @@ Start-Process cmd -WorkingDirectory $root -ArgumentList "/k", "title しふと�
 Write-Host "Web 版サーバーをインターネットに公開しています..."
 $log = Join-Path $env:TEMP "shifton-cloudflared.log"
 Remove-Item $log -ErrorAction SilentlyContinue
-$tunnel = Start-Process cloudflared -PassThru -WindowStyle Hidden `
+$tunnel = Start-Process cloudflared -PassThru -NoNewWindow `
   -ArgumentList "tunnel", "--no-autoupdate", "--url", "http://localhost:3000" `
   -RedirectStandardError $log
 
@@ -91,6 +92,15 @@ try {
 
   # --clear: 前回 LAN で起動したときの接続先が残らないよう、キャッシュを消してから起動する
   pnpm dev:mobile --tunnel --clear
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host ""
+    Write-Host "スマホ版の開発サーバーがエラーで止まりました。上に出ている英語のメッセージを確認してください。" -ForegroundColor Red
+  }
+}
+catch {
+  Write-Host ""
+  Write-Host "エラーが起きました:" -ForegroundColor Red
+  Write-Host ($_ | Out-String) -ForegroundColor Red
 }
 finally {
   if ($tunnel -and -not $tunnel.HasExited) { Stop-Process -Id $tunnel.Id -Force -ErrorAction SilentlyContinue }
